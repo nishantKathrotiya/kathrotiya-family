@@ -7,7 +7,7 @@ import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import Door from "./Door";
 import { Countdown, RsvpForm } from "./Forms";
-import { top, muhuratA, muhuratB, events, rsvpA, rsvpB, closing } from "./sections";
+import { top, muhuratA, muhuratB, events, family, rsvpA, rsvpB, closing } from "./sections";
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -164,6 +164,7 @@ function Page() {
           <Html html={strip(muhuratB)} />
         </section>
         <Html html={events} />
+        <Html html={family} />
         <section id="rsvp" data-tint="#fbf3e3" className="relative px-6 py-24">
           <Html html={strip(rsvpA)} />
           <RsvpForm />
