@@ -35,10 +35,19 @@ export function Countdown() {
 
 export function RsvpForm() {
   const { bride, groom, rsvp } = wedding;
+  const [to, setTo] = useState(rsvp.people[rsvp.default]);
+  useEffect(() => {
+    // ?r=<name from wedding.ts> or ?r=<any phone number>; 10 digits = Indian mobile, gets 91 prefix
+    const r = new URLSearchParams(location.search).get("r")?.toLowerCase() ?? "";
+    const digits = r.replace(/\D/g, "");
+    if (rsvp.people[r]) setTo(rsvp.people[r]);
+    else if (digits.length === 10) setTo("91" + digits);
+    else if (digits.length >= 11 && digits.length <= 15) setTo(digits);
+  }, [rsvp]);
   const text = `જય શ્રી કૃષ્ણ 🙏\nOK, we will join the wedding of ${bride} & ${groom}.`;
   return (
     <div className="mx-auto mt-12 max-w-[25rem]" data-reveal>
-      <a href={`https://wa.me/${rsvp.whatsapp}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener" className="btn btn-primary w-full">
+      <a href={`https://wa.me/${to}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener" className="btn btn-primary w-full">
         Send reply on WhatsApp
       </a>
     </div>

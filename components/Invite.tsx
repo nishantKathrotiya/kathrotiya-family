@@ -234,6 +234,28 @@ export default function Invite() {
   }, []);
   const play = useCallback(() => { audio.current?.play().then(() => { setMusicOn(true); fade(0.75); }).catch(() => setMusicOn(false)); }, [fade]);
   const open = useCallback(() => { if (!opened) { play(); setOpened(true); } }, [opened, play]);
+  // slow auto-scroll after the door opens; pauses on any user input, resumes after 5s idle
+  useEffect(() => {
+    if (!settled || !lenis || reduced()) return;
+    const SPEED = 45; // px per second
+    let resumeAt = performance.now() + 3000, pos = -1, last = performance.now(), id = 0;
+    const pause = () => { resumeAt = performance.now() + 5000; pos = -1; };
+    const off = lenis.on("virtual-scroll", pause);
+    const evs = ["pointerdown", "touchstart", "keydown"] as const;
+    evs.forEach((e) => window.addEventListener(e, pause, { passive: true }));
+    const tick = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (now > resumeAt && lenis.scroll < lenis.limit - 1) {
+        if (pos < 0) pos = lenis.scroll;
+        pos += SPEED * dt;
+        lenis.scrollTo(pos, { immediate: true });
+      }
+      id = requestAnimationFrame(tick);
+    };
+    id = requestAnimationFrame(tick);
+    return () => { cancelAnimationFrame(id); off(); evs.forEach((e) => window.removeEventListener(e, pause)); };
+  }, [settled, lenis]);
+
   const release = useCallback(() => { document.documentElement.classList.remove("is-locked"); lenis?.start(); setSettled(true); }, [lenis]);
   const toggleMusic = useCallback(() => { if (musicOn) { fade(0); setMusicOn(false); } else play(); }, [musicOn, fade, play]);
 
