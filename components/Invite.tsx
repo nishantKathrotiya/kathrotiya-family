@@ -10,7 +10,7 @@ import { Countdown, RsvpForm } from "./Forms";
 import * as mainSections from "./sections";
 
 export type Sections = Record<"top" | "muhuratA" | "muhuratB" | "events" | "family" | "rsvpA" | "rsvpB" | "closing", string>;
-type Props = { sections?: Sections; countdownTo?: string; rsvpText?: string };
+type Props = { sections?: Sections; countdownTo?: string; rsvpText?: string; tightDate?: boolean };
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -154,14 +154,14 @@ function useScrollAnimations(settled: boolean) {
   }, []);
 }
 
-function Page({ sections: s = mainSections, countdownTo, rsvpText }: Props) {
+function Page({ sections: s = mainSections, countdownTo, rsvpText, tightDate }: Props) {
   const { settled } = useInvite();
   useScrollAnimations(settled);
   return (
     <>
       <main id="invite" className="cloth relative mx-auto w-full max-w-[520px] overflow-x-clip md:shadow-[0_0_90px_-20px_rgba(60,40,60,.35)]">
         <Html html={s.top} />
-        <section data-tint="#fbf3e3" className="relative overflow-hidden px-7 pt-24 text-center">
+        <section data-tint="#fbf3e3" className={`relative overflow-hidden px-7 text-center ${tightDate ? "pt-0" : "pt-24"}`}>
           <Html html={strip(s.muhuratA)} />
           <Countdown to={countdownTo} />
           <Html html={strip(s.muhuratB)} />

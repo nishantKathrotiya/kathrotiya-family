@@ -17,6 +17,7 @@ export default function Card() {
     <Invite
       sections={cardSections}
       countdownTo="2027-01-22T18:30:00+05:30"
+      tightDate
       rsvpText={"જય શ્રી કૃષ્ણ 🙏\nOK, we will join you on 22 January for Vrutika's wedding celebrations."}
     />
   );
