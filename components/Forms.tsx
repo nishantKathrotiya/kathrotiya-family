@@ -9,15 +9,15 @@ const UNITS = [
   { gu: "સેકન્ડ", en: "seconds", ms: 1e3 },
 ];
 
-export function Countdown() {
+export function Countdown({ to = wedding.muhurat }: { to?: string }) {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    const t = new Date(wedding.muhurat).getTime();
+    const t = new Date(to).getTime();
     const tick = () => setLeft(Math.max(0, t - Date.now()));
     tick();
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, []);
+  }, [to]);
   let rest = left ?? 0;
   const parts = UNITS.map((u) => { const n = Math.floor(rest / u.ms); rest -= n * u.ms; return n; });
   return (
@@ -33,7 +33,7 @@ export function Countdown() {
   );
 }
 
-export function RsvpForm() {
+export function RsvpForm({ text: custom }: { text?: string }) {
   const { bride, groom, rsvp } = wedding;
   const [to, setTo] = useState(rsvp.people[rsvp.default]);
   useEffect(() => {
@@ -44,7 +44,7 @@ export function RsvpForm() {
     else if (digits.length === 10) setTo("91" + digits);
     else if (digits.length >= 11 && digits.length <= 15) setTo(digits);
   }, [rsvp]);
-  const text = `જય શ્રી કૃષ્ણ 🙏\nOK, we will join the wedding of ${bride} & ${groom}.`;
+  const text = custom ?? `જય શ્રી કૃષ્ણ 🙏\nOK, we will join the wedding of ${bride} & ${groom}.`;
   return (
     <div className="mx-auto mt-12 max-w-[25rem]" data-reveal>
       <a href={`https://wa.me/${to}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener" className="btn btn-primary w-full">

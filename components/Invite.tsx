@@ -7,7 +7,10 @@ import { useGSAP } from "@gsap/react";
 import Lenis from "lenis";
 import Door from "./Door";
 import { Countdown, RsvpForm } from "./Forms";
-import { top, muhuratA, muhuratB, events, family, rsvpA, rsvpB, closing } from "./sections";
+import * as mainSections from "./sections";
+
+export type Sections = Record<"top" | "muhuratA" | "muhuratB" | "events" | "family" | "rsvpA" | "rsvpB" | "closing", string>;
+type Props = { sections?: Sections; countdownTo?: string; rsvpText?: string };
 
 gsap.registerPlugin(ScrollTrigger, SplitText, useGSAP);
 
@@ -151,26 +154,26 @@ function useScrollAnimations(settled: boolean) {
   }, []);
 }
 
-function Page() {
+function Page({ sections: s = mainSections, countdownTo, rsvpText }: Props) {
   const { settled } = useInvite();
   useScrollAnimations(settled);
   return (
     <>
       <main id="invite" className="cloth relative mx-auto w-full max-w-[520px] overflow-x-clip md:shadow-[0_0_90px_-20px_rgba(60,40,60,.35)]">
-        <Html html={top} />
+        <Html html={s.top} />
         <section data-tint="#fbf3e3" className="relative overflow-hidden px-7 pt-24 text-center">
-          <Html html={strip(muhuratA)} />
-          <Countdown />
-          <Html html={strip(muhuratB)} />
+          <Html html={strip(s.muhuratA)} />
+          <Countdown to={countdownTo} />
+          <Html html={strip(s.muhuratB)} />
         </section>
-        <Html html={events} />
-        <Html html={family} />
+        <Html html={s.events} />
+        <Html html={s.family} />
         <section id="rsvp" data-tint="#fbf3e3" className="relative px-6 py-24">
-          <Html html={strip(rsvpA)} />
-          <RsvpForm />
-          <Html html={strip(rsvpB)} />
+          <Html html={strip(s.rsvpA)} />
+          <RsvpForm text={rsvpText} />
+          <Html html={strip(s.rsvpB)} />
         </section>
-        <Html html={closing} />
+        <Html html={s.closing} />
       </main>
       <div className="fixed inset-0 -z-10 hidden overflow-hidden md:block" aria-hidden="true">
         {[0, 1].map((i) => <div key={i} className="backdrop-layer absolute inset-[-8%] bg-cover bg-center opacity-0" style={{ filter: "blur(36px) saturate(0.85)" }} />)}
@@ -197,7 +200,7 @@ function MusicToggle() {
   );
 }
 
-export default function Invite() {
+export default function Invite(props: Props) {
   const [opened, setOpened] = useState(false);
   const [settled, setSettled] = useState(false);
   const [lenis, setLenis] = useState<Lenis | null>(null);
@@ -261,7 +264,7 @@ export default function Invite() {
 
   return (
     <InviteCtx.Provider value={{ opened, settled, open, release, lenis, musicOn, musicAvailable, toggleMusic }}>
-      <Page />
+      <Page {...props} />
     </InviteCtx.Provider>
   );
 }
